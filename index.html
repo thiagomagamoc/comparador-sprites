@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparador de Sprites</title>
+    <style>
+        :root {
+            --background: #f4f6fb;
+            --surface: #ffffff;
+            --surface-soft: #f8f9fd;
+            --text: #172033;
+            --muted: #6d7485;
+            --line: #dfe3ec;
+            --primary: #5b54e8;
+            --primary-dark: #4640c7;
+            --green: #17865a;
+            --green-soft: #e7f7ef;
+            --orange: #c66420;
+            --orange-soft: #fff0e4;
+            --red: #c54343;
+            --shadow: 0 14px 38px rgba(30, 39, 67, .08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 5% 0%, rgba(91, 84, 232, .12), transparent 28rem),
+                radial-gradient(circle at 100% 20%, rgba(23, 134, 90, .08), transparent 25rem),
+                var(--background);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, textarea { font: inherit; }
+
+        .page {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 56px 0 64px;
+        }
+
+        .hero { margin-bottom: 28px; }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            color: var(--primary);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 0 5px rgba(91, 84, 232, .12);
+            content: "";
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            line-height: 1.05;
+            letter-spacing: -.05em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.02rem;
+            line-height: 1.65;
+        }
+
+        .editor-grid, .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid rgba(223, 227, 236, .9);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .92);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 17px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            font-size: .95rem;
+        }
+
+        .number {
+            display: grid;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            border-radius: 8px;
+            color: white;
+            background: var(--primary);
+            font-size: .8rem;
+            font-weight: 800;
+        }
+
+        .input-status {
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .owner-field {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .owner-field label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: .73rem;
+            font-weight: 800;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .owner-field input {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            outline: none;
+            color: var(--text);
+            background: var(--surface-soft);
+            font-weight: 650;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+
+        .owner-field input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(91, 84, 232, .12);
+        }
+
+        .owner-field input::placeholder { color: #a0a6b5; font-weight: 500; }
+
+        textarea {
+            display: block;
+            width: 100%;
+            height: 270px;
+            padding: 18px;
+            resize: vertical;
+            border: 0;
+            outline: 0;
+            color: #30384a;
+            background: var(--surface-soft);
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            font-size: .8rem;
+            line-height: 1.55;
+            transition: box-shadow .2s, background .2s;
+        }
+
+        textarea:focus {
+            position: relative;
+            background: #fff;
+            box-shadow: inset 0 0 0 2px var(--primary);
+        }
+
+        textarea::placeholder { color: #9aa1b1; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 22px 0;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            color: var(--text);
+            background: var(--surface);
+            cursor: pointer;
+            font-weight: 750;
+            transition: transform .15s, border-color .15s, background .15s;
+        }
+
+        .button:hover { transform: translateY(-1px); border-color: #bfc5d2; }
+        .button:active { transform: translateY(0); }
+
+        .button-primary {
+            min-width: 185px;
+            border-color: var(--primary);
+            color: white;
+            background: var(--primary);
+            box-shadow: 0 9px 22px rgba(91, 84, 232, .22);
+        }
+
+        .button-primary:hover { border-color: var(--primary-dark); background: var(--primary-dark); }
+
+        .error {
+            display: none;
+            margin: 0 0 18px;
+            padding: 13px 16px;
+            border: 1px solid #f2c5c5;
+            border-radius: 11px;
+            color: var(--red);
+            background: #fff1f1;
+            font-size: .9rem;
+            font-weight: 650;
+        }
+
+        .error.visible { display: block; }
+
+        .results { display: none; }
+        .results.visible { display: block; animation: appear .28s ease-out; }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .summary-card {
+            padding: 17px 18px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .88);
+        }
+
+        .summary-card span {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--muted);
+            font-size: .76rem;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .summary-card strong { font-size: 1.65rem; letter-spacing: -.04em; }
+
+        .result-panel .panel-head { padding: 18px 20px; }
+        .result-a { border-top: 4px solid var(--green); }
+        .result-b { border-top: 4px solid var(--orange); }
+
+        .count-badge {
+            min-width: 30px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 850;
+            text-align: center;
+        }
+
+        .result-a .count-badge { color: var(--green); background: var(--green-soft); }
+        .result-b .count-badge { color: var(--orange); background: var(--orange-soft); }
+
+        .result-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 18px;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+            background: var(--surface-soft);
+            font-size: .78rem;
+        }
+
+        .copy-button {
+            padding: 5px 9px;
+            border: 0;
+            border-radius: 7px;
+            color: var(--primary);
+            background: #ecebff;
+            cursor: pointer;
+            font-size: .74rem;
+            font-weight: 800;
+        }
+
+        .sprite-list {
+            min-height: 175px;
+            max-height: 470px;
+            overflow: auto;
+            padding: 10px;
+        }
+
+        .sprite-item {
+            display: grid;
+            grid-template-columns: 62px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .sprite-item + .sprite-item { border-top: 1px solid #edf0f5; }
+        .sprite-item:hover { background: var(--surface-soft); }
+
+        .sprite-icon {
+            display: grid;
+            width: 62px;
+            height: 62px;
+            overflow: hidden;
+            place-items: center;
+            border: 1px solid #e4e6ee;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #f7f7fb, #eeeefa);
+        }
+
+        .sprite-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            padding: 3px;
+            object-fit: contain;
+        }
+        .sprite-info { min-width: 0; }
+        .sprite-name { overflow: hidden; font-size: .9rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+        .sprite-meta { margin-top: 3px; color: var(--muted); font-size: .75rem; text-transform: capitalize; }
+
+        .sprite-id {
+            padding: 4px 7px;
+            border-radius: 6px;
+            color: #636b7d;
+            background: #eef0f5;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: .7rem;
+        }
+
+        .sprite-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .checkin-control {
+            display: grid;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .15s, background .15s, box-shadow .15s;
+        }
+
+        .checkin-control:hover {
+            border-color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .checkin-control input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--green);
+            cursor: pointer;
+        }
+
+        .sprite-item.checked { background: #f1faf5; }
+        .sprite-item.checked .sprite-name { color: var(--green); }
+
+        .empty-state {
+            display: grid;
+            min-height: 155px;
+            padding: 24px;
+            place-items: center;
+            color: var(--muted);
+            text-align: center;
+            font-size: .88rem;
+            line-height: 1.5;
+        }
+
+        .hint {
+            margin-top: 18px;
+            padding: 14px 17px;
+            border: 1px dashed #cbd0dc;
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.55;
+        }
+
+        .hint code { color: var(--primary); font-weight: 800; }
+
+        @media (max-width: 760px) {
+            .page { width: min(100% - 22px, 1180px); padding-top: 34px; }
+            .editor-grid, .results-grid { grid-template-columns: 1fr; }
+            textarea { height: 220px; }
+            .actions { flex-wrap: wrap; }
+            .button-primary { order: -1; flex-basis: 100%; }
+            .summary { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <header class="hero">
+        <div class="eyebrow">Ferramenta de comparação</div>
+        <h1>Comparador de Sprites</h1>
+        <p>Cole o HTML completo de cada página ou apenas a div de sprites. O sistema localiza <strong>sprites-grid list-view</strong> e compara somente os cartões <strong>sprite-card owned</strong>.</p>
+    </header>
+
+    <section class="editor-grid" aria-label="Divs para comparar">
+        <article class="panel">
+            <div class="panel-head">
+                <h2 class="panel-title"><span class="number">1</span> Primeiro HTML</h2>
+                <span class="input-status" id="statusA">Aguardando HTML</span>
+            </div>
+            <div class="owner-field">
+                <label for="ownerA">Nome do proprietário</label>
+                <input id="ownerA" type="text" maxlength="80" autocomplete="off" placeholder="Ex.: Thiago">
+            </div>
+            <textarea id="inputA" spellcheck="false" placeholder="Cole aqui o HTML completo da primeira página..."></textarea>
+        </article>
+
+        <article class="panel">
+            <div class="panel-head">
+                <h2 class="panel-title"><span class="number">2</span> Segundo HTML</h2>
+                <span class="input-status" id="statusB">Aguardando HTML</span>
+            </div>
+            <div class="owner-field">
+                <label for="ownerB">Nome do proprietário</label>
+                <input id="ownerB" type="text" maxlength="80" autocomplete="off" placeholder="Ex.: Jogador 2">
+            </div>
+            <textarea id="inputB" spellcheck="false" placeholder="Cole aqui o HTML completo da segunda página..."></textarea>
+        </article>
+    </section>
+
+    <div class="actions">
+        <button class="button" id="swapButton" type="button" title="Trocar o conteúdo das duas caixas">⇄ Trocar</button>
+        <button class="button button-primary" id="compareButton" type="button">Comparar HTMLs</button>
+        <button class="button" id="clearButton" type="button">Limpar</button>
+    </div>
+
+    <div class="error" id="errorBox" role="alert"></div>
+
+    <section class="results" id="results" aria-live="polite">
+        <div class="summary">
+            <div class="summary-card"><span id="summaryLabelA">Owned na Div 1</span><strong id="totalA">0</strong></div>
+            <div class="summary-card"><span id="summaryLabelB">Owned na Div 2</span><strong id="totalB">0</strong></div>
+            <div class="summary-card"><span>Em comum</span><strong id="commonTotal">0</strong></div>
+        </div>
+
+        <div class="results-grid">
+            <article class="panel result-panel result-a">
+                <div class="panel-head">
+                    <h2 class="panel-title" id="resultTitleA">Só existem na Div 1</h2>
+                    <span class="count-badge" id="onlyACount">0</span>
+                </div>
+                <div class="result-toolbar">
+                    <span id="resultDescriptionA">Presentes na primeira e ausentes na segunda</span>
+                    <button class="copy-button" type="button" data-copy="onlyA">Copiar lista</button>
+                </div>
+                <div class="sprite-list" id="onlyA"></div>
+            </article>
+
+            <article class="panel result-panel result-b">
+                <div class="panel-head">
+                    <h2 class="panel-title" id="resultTitleB">Só existem na Div 2</h2>
+                    <span class="count-badge" id="onlyBCount">0</span>
+                </div>
+                <div class="result-toolbar">
+                    <span id="resultDescriptionB">Presentes na segunda e ausentes na primeira</span>
+                    <button class="copy-button" type="button" data-copy="onlyB">Copiar lista</button>
+                </div>
+                <div class="sprite-list" id="onlyB"></div>
+            </article>
+        </div>
+
+        <div class="hint">Você pode colar a página HTML inteira ou somente a grade. A identificação usa primeiro <code>data-sprite</code>; caso ele não exista, usa o link ou o nome. Cartões sem <code>owned</code> são ignorados.</div>
+    </section>
+</main>
+
+<script>
+    const inputA = document.getElementById('inputA');
+    const inputB = document.getElementById('inputB');
+    const ownerA = document.getElementById('ownerA');
+    const ownerB = document.getElementById('ownerB');
+    const results = document.getElementById('results');
+    const errorBox = document.getElementById('errorBox');
+    let lastComparison = { onlyA: [], onlyB: [] };
+    const checkedSprites = new Set();
+
+    function normalizeFortniteImage(imagePath) {
+        if (!imagePath) return '';
+        if (imagePath.startsWith('//')) return `https:${imagePath}`;
+        if (imagePath.startsWith('/img/')) return `https://fortnite.gg${imagePath}`;
+        return imagePath;
+    }
+
+    function extractOwnerName(documentParsed) {
+        const socialTitle = documentParsed.querySelector('meta[property="og:title"]')?.getAttribute('content')?.trim() || '';
+        const pageTitle = documentParsed.querySelector('title')?.textContent?.trim() || '';
+        const title = socialTitle || pageTitle;
+        if (!title) return '';
+
+        const patterns = [
+            /^Sprites\s+de\s+(.+?)(?:\s*[-|]\s*Fortnite\.GG)?$/i,
+            /^Sprites\s+do\s+(.+?)(?:\s*[-|]\s*Fortnite\.GG)?$/i,
+            /^(.+?)(?:'s|’s)\s+Sprites(?:\s*[-|]\s*Fortnite\.GG)?$/i,
+        ];
+
+        for (const pattern of patterns) {
+            const match = title.match(pattern);
+            if (match?.[1]) return match[1].trim();
+        }
+        return '';
+    }
+
+    function extractSprites(html, label) {
+        const documentParsed = new DOMParser().parseFromString(html, 'text/html');
+        const grid = documentParsed.querySelector('.sprites-grid.list-view');
+        const allCards = grid ? [...grid.querySelectorAll('.sprite-card')] : [];
+        const ownedCards = allCards.filter(card => card.classList.contains('owned'));
+        const sprites = new Map();
+
+        ownedCards.forEach((card, index) => {
+            const id = (card.dataset.sprite || '').trim();
+            const nameNode = card.querySelector('.sprite-name');
+            const linkNode = nameNode?.closest('a') || card.querySelector('a[href*="/sprites/"]');
+            const name = (nameNode?.textContent || card.dataset.parent || `Sprite ${id || index + 1}`).trim();
+            const href = linkNode?.getAttribute('href') || '';
+            const key = id ? `id:${id}` : href ? `href:${href.toLowerCase()}` : `name:${name.toLowerCase()}`;
+            const image = normalizeFortniteImage(card.querySelector('img')?.getAttribute('src') || '');
+            const rarity = (card.dataset.rarity || '').trim();
+            const variant = (card.dataset.variant || '').trim();
+
+            if (!sprites.has(key)) sprites.set(key, { key, id, name, image, rarity, variant, source: label });
+        });
+
+        return {
+            sprites,
+            totalCards: allCards.length,
+            ownedFound: ownedCards.length,
+            gridFound: Boolean(grid),
+            ownerName: extractOwnerName(documentParsed),
+        };
+    }
+
+    function createSpriteItem(sprite) {
+        const item = document.createElement('div');
+        item.className = 'sprite-item';
+
+        const icon = document.createElement('div');
+        icon.className = 'sprite-icon';
+
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => image.removeAttribute('src'));
+        if (sprite.image) image.src = sprite.image;
+        icon.appendChild(image);
+
+        const info = document.createElement('div');
+        info.className = 'sprite-info';
+        const name = document.createElement('div');
+        name.className = 'sprite-name';
+        name.textContent = sprite.name;
+        const meta = document.createElement('div');
+        meta.className = 'sprite-meta';
+        meta.textContent = [sprite.rarity, sprite.variant].filter(Boolean).join(' · ') || 'Sprite owned';
+        info.append(name, meta);
+
+        const id = document.createElement('span');
+        id.className = 'sprite-id';
+        id.textContent = sprite.id ? `#${sprite.id}` : 'sem ID';
+
+        const actions = document.createElement('div');
+        actions.className = 'sprite-actions';
+        const checkinLabel = document.createElement('label');
+        checkinLabel.className = 'checkin-control';
+        checkinLabel.title = `Confirmar ${sprite.name}`;
+        const checkin = document.createElement('input');
+        checkin.type = 'checkbox';
+        checkin.setAttribute('aria-label', `Confirmar ${sprite.name}`);
+        checkin.checked = checkedSprites.has(sprite.key);
+        item.classList.toggle('checked', checkin.checked);
+        checkin.addEventListener('change', () => {
+            if (checkin.checked) checkedSprites.add(sprite.key);
+            else checkedSprites.delete(sprite.key);
+            item.classList.toggle('checked', checkin.checked);
+        });
+        checkinLabel.appendChild(checkin);
+        actions.append(checkinLabel, id);
+
+        item.append(icon, info, actions);
+        return item;
+    }
+
+    function renderList(elementId, sprites, emptyMessage) {
+        const container = document.getElementById(elementId);
+        container.replaceChildren();
+
+        if (!sprites.length) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = emptyMessage;
+            container.appendChild(empty);
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        sprites.forEach(sprite => fragment.appendChild(createSpriteItem(sprite)));
+        container.appendChild(fragment);
+    }
+
+    function compare() {
+        errorBox.classList.remove('visible');
+        const htmlA = inputA.value.trim();
+        const htmlB = inputB.value.trim();
+
+        if (!htmlA || !htmlB) {
+            errorBox.textContent = 'Cole os dois HTMLs completos antes de fazer a comparação.';
+            errorBox.classList.add('visible');
+            results.classList.remove('visible');
+            return;
+        }
+
+        const parsedA = extractSprites(htmlA, 'Div 1');
+        const parsedB = extractSprites(htmlB, 'Div 2');
+
+        if (!parsedA.gridFound || !parsedB.gridFound) {
+            const invalid = [];
+            if (!parsedA.gridFound) invalid.push('primeiro HTML');
+            if (!parsedB.gridFound) invalid.push('segundo HTML');
+            errorBox.textContent = `Não encontrei a div “sprites-grid list-view” no ${invalid.join(' nem no ')}.`;
+            errorBox.classList.add('visible');
+            results.classList.remove('visible');
+            return;
+        }
+
+        if (!ownerA.value.trim() && parsedA.ownerName) ownerA.value = parsedA.ownerName;
+        if (!ownerB.value.trim() && parsedB.ownerName) ownerB.value = parsedB.ownerName;
+        const nameA = ownerA.value.trim() || 'Div 1';
+        const nameB = ownerB.value.trim() || 'Div 2';
+
+        if (!parsedA.totalCards || !parsedB.totalCards) {
+            const invalid = [];
+            if (!parsedA.totalCards) invalid.push('Div 1');
+            if (!parsedB.totalCards) invalid.push('Div 2');
+            errorBox.textContent = `${invalid.join(' e ')} não contém nenhum elemento com a classe “sprite-card”. Confira o HTML colado.`;
+            errorBox.classList.add('visible');
+            results.classList.remove('visible');
+            return;
+        }
+
+        const onlyA = [...parsedA.sprites.values()].filter(sprite => !parsedB.sprites.has(sprite.key));
+        const onlyB = [...parsedB.sprites.values()].filter(sprite => !parsedA.sprites.has(sprite.key));
+        const common = [...parsedA.sprites.keys()].filter(key => parsedB.sprites.has(key));
+        const sorter = (left, right) => left.name.localeCompare(right.name, 'pt-BR', { numeric: true });
+        onlyA.sort(sorter);
+        onlyB.sort(sorter);
+        lastComparison = { onlyA, onlyB };
+
+        document.getElementById('totalA').textContent = parsedA.sprites.size;
+        document.getElementById('totalB').textContent = parsedB.sprites.size;
+        document.getElementById('commonTotal').textContent = common.length;
+        document.getElementById('onlyACount').textContent = onlyA.length;
+        document.getElementById('onlyBCount').textContent = onlyB.length;
+        document.getElementById('summaryLabelA').textContent = `Owned de ${nameA}`;
+        document.getElementById('summaryLabelB').textContent = `Owned de ${nameB}`;
+        document.getElementById('resultTitleA').textContent = `Só ${nameA} possui`;
+        document.getElementById('resultTitleB').textContent = `Só ${nameB} possui`;
+        document.getElementById('resultDescriptionA').textContent = `Presentes para ${nameA} e ausentes para ${nameB}`;
+        document.getElementById('resultDescriptionB').textContent = `Presentes para ${nameB} e ausentes para ${nameA}`;
+        document.getElementById('statusA').textContent = `${parsedA.sprites.size} owned encontrado${parsedA.sprites.size === 1 ? '' : 's'}`;
+        document.getElementById('statusB').textContent = `${parsedB.sprites.size} owned encontrado${parsedB.sprites.size === 1 ? '' : 's'}`;
+
+        renderList('onlyA', onlyA, 'Nenhum item exclusivo. Todos os sprites owned da Div 1 também estão na Div 2.');
+        renderList('onlyB', onlyB, 'Nenhum item exclusivo. Todos os sprites owned da Div 2 também estão na Div 1.');
+        results.classList.add('visible');
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('compareButton').addEventListener('click', compare);
+
+    document.getElementById('swapButton').addEventListener('click', () => {
+        [inputA.value, inputB.value] = [inputB.value, inputA.value];
+        [ownerA.value, ownerB.value] = [ownerB.value, ownerA.value];
+        [document.getElementById('statusA').textContent, document.getElementById('statusB').textContent] =
+            [document.getElementById('statusB').textContent, document.getElementById('statusA').textContent];
+    });
+
+    document.getElementById('clearButton').addEventListener('click', () => {
+        inputA.value = '';
+        inputB.value = '';
+        ownerA.value = '';
+        ownerB.value = '';
+        checkedSprites.clear();
+        document.getElementById('statusA').textContent = 'Aguardando HTML';
+        document.getElementById('statusB').textContent = 'Aguardando HTML';
+        errorBox.classList.remove('visible');
+        results.classList.remove('visible');
+        inputA.focus();
+    });
+
+    document.querySelectorAll('[data-copy]').forEach(button => {
+        button.addEventListener('click', async () => {
+            const sprites = lastComparison[button.dataset.copy];
+            const text = sprites.map(sprite => `${sprite.id ? `#${sprite.id} — ` : ''}${sprite.name}`).join('\n');
+
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                const oldText = button.textContent;
+                button.textContent = 'Copiado!';
+                setTimeout(() => button.textContent = oldText, 1400);
+            } catch {
+                errorBox.textContent = 'Não foi possível copiar automaticamente. O navegador bloqueou o acesso à área de transferência.';
+                errorBox.classList.add('visible');
+            }
+        });
+    });
+
+    [inputA, inputB].forEach((input, index) => {
+        input.addEventListener('input', () => {
+            document.getElementById(index === 0 ? 'statusA' : 'statusB').textContent = input.value.trim() ? 'HTML inserido' : 'Aguardando HTML';
+        });
+    });
+</script>
+</body>
+</html>
